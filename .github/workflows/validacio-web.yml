@@ -1,0 +1,48 @@
+name: Validació web estàtica
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  validar-web:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Descarregar repositori
+        uses: actions/checkout@v4
+
+      - name: Comprovar fitxers principals
+        run: |
+          test -f index.html
+          test -f style.css
+          test -f script.js
+          test -f README.md
+
+      - name: Validar estructura bàsica HTML
+        run: |
+          grep -qi "<html" index.html
+          grep -qi "<head" index.html
+          grep -qi "<body" index.html
+          grep -qi "style.css" index.html
+          grep -qi "script.js" index.html
+
+      - name: Generar informe de validació
+        run: |
+          mkdir -p reports
+          echo "Validació web completada correctament" > reports/informe-validacio.txt
+          echo "Repositori: $GITHUB_REPOSITORY" >> reports/informe-validacio.txt
+          echo "Branca: $GITHUB_REF_NAME" >> reports/informe-validacio.txt
+          echo "Esdeveniment: $GITHUB_EVENT_NAME" >> reports/informe-validacio.txt
+          echo "Fitxers validats: index.html, style.css, script.js, README.md" >> reports/informe-validacio.txt
+
+      - name: Mostrar informe en els logs
+        run: cat reports/informe-validacio.txt
+
+      - name: Pujar informe com artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: informe-validacio-web
+          path: reports/informe-validacio.txt
